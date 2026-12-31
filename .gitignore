@@ -1,0 +1,20 @@
+# Ảnh gốc: giữ trên máy để chỉnh sửa, game chỉ dùng bản .webp
+# (tạo lại bằng: python tools/optimize_images.py)
+assets/characters/*/raw/
+assets/characters/*/frames/
+assets/characters/*/*.png
+assets/ui/*.png
+assets/ui/*.jpg
+assets/bg/*.jpg
+
+# UI chưa dùng trong game
+assets/ui/btn_bag.webp
+assets/ui/btn_pause.webp
+assets/ui/btn_rank.webp
+assets/ui/btn_settings.webp
+assets/ui/btn_shop.webp
+assets/ui/icon_home.webp
+assets/ui/icon_trophy.webp
+
+node_modules/
+*.log

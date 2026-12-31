@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đại Chiến Meme — Sprite Previewer</title>
+  <style>
+    :root {
+      --bg: #0f141e;
+      --panel: #171f2e;
+      --panel-2: #1e283b;
+      --border: #2b3952;
+      --text: #eef3fb;
+      --muted: #8fa2bf;
+      --accent: #3ddc84;
+      --accent-2: #4aa3ff;
+      --danger: #ff5b6b;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      min-height: 100vh;
+    }
+
+    .app {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 18px 20px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      background: linear-gradient(135deg, #162133, #132924);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2fb866, #1b6d3c);
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      box-shadow: 0 4px 14px rgba(61, 220, 132, 0.28);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: 0.2px;
+    }
+
+    .subtitle {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .char-switcher {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 12px;
+      color: #d3e1f5;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 330px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .stage-wrap {
+      position: relative;
+      height: 470px;
+      display: flex;
+      align-items: stretch;
+      justify-content: stretch;
+      user-select: none;
+    }
+
+    .stage-wrap.bg-dark {
+      background:
+        radial-gradient(ellipse at 50% 82%, rgba(61, 220, 132, 0.14), transparent 55%),
+        linear-gradient(180deg, #101725 0%, #172235 78%, #1e2c42 78%, #141d2d 100%);
+    }
+
+    .stage-wrap.bg-light {
+      background:
+        linear-gradient(180deg, #eef4fc 0%, #dce7f5 78%, #c7d6ea 78%, #b3c5df 100%);
+    }
+
+    .stage-wrap.bg-checker {
+      background-image:
+        linear-gradient(45deg, #2b3342 25%, transparent 25%),
+        linear-gradient(-45deg, #2b3342 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #2b3342 75%),
+        linear-gradient(-45deg, transparent 75%, #2b3342 75%);
+      background-size: 24px 24px;
+      background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+      background-color: #202633;
+    }
+
+    canvas#stage {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .hud-top {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hud-tag {
+      background: rgba(10, 15, 24, 0.78);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #eef3fb;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    .hud-bottom {
+      position: absolute;
+      bottom: 10px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .key-hints {
+      background: rgba(10, 15, 24, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #c5d4ea;
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    kbd {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 4px;
+      padding: 0 5px;
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      color: #fff;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--panel-2);
+      border-top: 1px solid var(--border);
+    }
+
+    .group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button, a.btn-link {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #233046;
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:hover, a.btn-link:hover {
+      background: #2c3d59;
+      border-color: #46608a;
+    }
+
+    button:active { transform: translateY(1px); }
+
+    button.active {
+      background: rgba(61, 220, 132, 0.18);
+      border-color: var(--accent);
+      color: #9ff7c5;
+    }
+
+    button.primary {
+      background: #237e4c;
+      border-color: #3ddc84;
+      color: #fff;
+    }
+
+    button.primary:hover { background: #299358; }
+
+    label.slider-ctrl {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    input[type="range"] {
+      width: 96px;
+      accent-color: var(--accent);
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 14px;
+    }
+
+    .section-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 2px 0 6px;
+      font-weight: 700;
+    }
+
+    .anim-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .anim-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      padding: 9px 12px;
+      width: 100%;
+    }
+
+    .anim-btn .sub {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    .anim-btn.active .sub { color: #b7f5d1; }
+
+    .toggle-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .toggle-row button {
+      flex: 1 1 auto;
+      font-size: 12px;
+      padding: 6px 9px;
+      justify-content: center;
+    }
+
+    .frame-strip {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+      padding: 12px 14px 14px;
+      background: #121926;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 720px) {
+      .frame-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    .thumb {
+      position: relative;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #1b2434;
+      aspect-ratio: 544 / 340;
+      cursor: pointer;
+      overflow: hidden;
+      transition: border-color 0.12s ease, transform 0.08s ease;
+    }
+
+    .thumb:hover { border-color: var(--accent-2); }
+    .thumb.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(61, 220, 132, 0.25);
+    }
+
+    .thumb canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .thumb .idx {
+      position: absolute;
+      top: 4px;
+      left: 6px;
+      font-size: 10px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      color: #c8d8f0;
+      background: rgba(0, 0, 0, 0.55);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .overview-wrap {
+      padding: 14px;
+      display: none;
+    }
+
+    .overview-wrap.open { display: block; }
+
+    .overview-canvas-box {
+      overflow-x: auto;
+      background: #1b2230;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+    }
+
+    .overview-canvas-box img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      background-image:
+        linear-gradient(45deg, #252e3f 25%, transparent 25%),
+        linear-gradient(-45deg, #252e3f 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #252e3f 75%),
+        linear-gradient(-45deg, transparent 75%, #252e3f 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    }
+
+    .error-banner {
+      padding: 14px 16px;
+      background: rgba(255, 91, 107, 0.14);
+      border: 1px solid var(--danger);
+      border-radius: 10px;
+      color: #ffd5d9;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="badge" id="charBadge">🐸</div>
+        <div>
+          <h1 id="pageTitle">Đại Chiến Meme — Sprite Previewer</h1>
+          <div class="subtitle">Mỗi nhân vật nằm riêng 1 thư mục trong <code>assets/characters/&lt;ten&gt;/</code></div>
+        </div>
+      </div>
+      <div class="char-switcher">
+        <button data-char="pepe">🐸 Pepe</button>
+        <button data-char="bean">🫛 Đậu Khóc</button>
+        <button data-char="panda">🐼 Gấu Trúc</button>
+        <button data-char="flork">🧦 Flork OK</button>
+        <button class="active" data-char="doge">💪 Swole Doge</button>
+        <button data-char="duck">🦆 Vịt Ngại</button>
+        <button data-char="stork">🦢 Cò Lõ</button>
+      <button data-char="carrot">🥕 Cà Rốt</button>
+      <button data-char="lizard">🦎 Thằn Lằn</button>
+      <button data-char="beluga">🐱 Beluga</button>
+        <a class="btn-link" href="index.html">⚔️ Vào Game PK</a>
+      </div>
+      <div class="meta-pills" id="metaPills"></div>
+    </header>
+
+    <div class="error-banner" id="errorBanner"></div>
+
+    <div class="layout">
+      <div class="card">
+        <div class="stage-wrap bg-dark" id="stageWrap">
+          <canvas id="stage"></canvas>
+          <div class="hud-top">
+            <div class="hud-tag" id="hudAnim">Đang tải...</div>
+            <div class="hud-tag" id="hudState">Frame 0/0 • x=0 • Facing →</div>
+          </div>
+          <div class="hud-bottom">
+            <div class="key-hints">
+              <span><kbd>A</kbd>/<kbd>D</kbd> Di chuyển</span>
+              <span><kbd>S</kbd> Đỡ</span>
+              <span><kbd>L</kbd> Nhảy</span>
+              <span><kbd>J</kbd> Đấm</span>
+              <span><kbd>K</kbd>/<kbd>U</kbd>/<kbd>I</kbd>/<kbd>O</kbd> Chiêu 1–4</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="group">
+            <button id="btnPlay" class="primary">⏸ Tạm dừng</button>
+            <button id="btnPrev" title="Frame trước">◀</button>
+            <button id="btnNext" title="Frame sau">▶</button>
+            <button id="btnResetPos" title="Đưa nhân vật về giữa">↺ Giữa sân</button>
+          </div>
+          <div class="group">
+            <label class="slider-ctrl">
+              FPS: <strong id="fpsVal">8</strong>
+              <input id="fpsSlider" type="range" min="1" max="24" value="8" />
+            </label>
+            <label class="slider-ctrl">
+              Zoom: <strong id="zoomVal">1.3x</strong>
+              <input id="zoomSlider" type="range" min="0.6" max="2.4" step="0.1" value="1.3" />
+            </label>
+          </div>
+        </div>
+
+        <div class="frame-strip" id="frameStrip"></div>
+      </div>
+
+      <div class="card sidebar">
+        <div>
+          <div class="section-title">Hoạt ảnh (10 Animations)</div>
+          <div class="anim-list" id="animList"></div>
+        </div>
+
+        <div>
+          <div class="section-title">Nền kiểm tra tách viền</div>
+          <div class="toggle-row" id="bgSwitch">
+            <button data-bg="bg-dark" class="active">Tối</button>
+            <button data-bg="bg-light">Sáng</button>
+            <button data-bg="bg-checker">Ca rô</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-title">Hiển thị hỗ trợ</div>
+          <div class="toggle-row">
+            <button id="btnPivot" class="active">Tâm &amp; mặt đất</button>
+            <button id="btnFlip">Lật hướng</button>
+            <button id="btnBox">Khung Cell</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-title">Toàn bộ Spritesheet</div>
+          <button id="btnOverview" style="width:100%; justify-content:center;">🖼 Hiện/Ẩn ảnh ghép tổng</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card overview-wrap" id="overviewWrap">
+      <div class="section-title" id="overviewTitle" style="margin-bottom:10px;">Master Spritesheet</div>
+      <div class="overview-canvas-box">
+        <img id="overviewImg" alt="Master spritesheet" />
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/characters/pepe/pepe_spritesheet.js"></script>
+  <script src="assets/characters/bean/bean_spritesheet.js"></script>
+  <script src="assets/characters/panda/panda_spritesheet.js"></script>
+  <script src="assets/characters/flork/flork_spritesheet.js"></script>
+  <script src="assets/characters/doge/doge_spritesheet.js"></script>
+  <script src="assets/characters/duck/duck_spritesheet.js"></script>
+  <script src="assets/characters/stork/stork_spritesheet.js"></script>
+  <script src="assets/characters/carrot/carrot_spritesheet.js"></script>
+  <script src="assets/characters/lizard/lizard_spritesheet.js"></script>
+  <script src="assets/characters/beluga/beluga_spritesheet.js"></script>
+  <script>
+    (function () {
+      const CHARS = {
+        pepe: {
+          icon: '🐸',
+          folder: 'assets/characters/pepe/',
+          data: window.PEPE_SPRITESHEET
+        },
+        bean: {
+          icon: '🫛',
+          folder: 'assets/characters/bean/',
+          data: window.BEAN_SPRITESHEET
+        },
+        panda: {
+          icon: '🐼',
+          folder: 'assets/characters/panda/',
+          data: window.PANDA_SPRITESHEET
+        },
+        flork: {
+          icon: '🧦',
+          folder: 'assets/characters/flork/',
+          data: window.FLORK_SPRITESHEET
+        },
+        doge: {
+          icon: '💪',
+          folder: 'assets/characters/doge/',
+          data: window.DOGE_SPRITESHEET
+        },
+        duck: {
+          icon: '🦆',
+          folder: 'assets/characters/duck/',
+          data: window.DUCK_SPRITESHEET
+        },
+        stork: {
+          icon: '🦢',
+          folder: 'assets/characters/stork/',
+          data: window.STORK_SPRITESHEET
+        },
+        carrot: {
+          icon: '🥕',
+          folder: 'assets/characters/carrot/',
+          data: window.CARROT_SPRITESHEET
+        },
+        lizard: {
+          icon: '🦎',
+          folder: 'assets/characters/lizard/',
+          data: window.LIZARD_SPRITESHEET
+        },
+        beluga: {
+          icon: '🐱',
+          folder: 'assets/characters/beluga/',
+          data: window.BELUGA_SPRITESHEET
+        }
+      };
+
+      const errorBanner = document.getElementById('errorBanner');
+      const charBadge = document.getElementById('charBadge');
+      const pageTitle = document.getElementById('pageTitle');
+      const metaPills = document.getElementById('metaPills');
+      const overviewTitle = document.getElementById('overviewTitle');
+      const overviewImg = document.getElementById('overviewImg');
+      const stageWrap = document.getElementById('stageWrap');
+      const stage = document.getElementById('stage');
+      const ctx = stage.getContext('2d');
+      const hudAnim = document.getElementById('hudAnim');
+      const hudState = document.getElementById('hudState');
+      const animListEl = document.getElementById('animList');
+      const frameStripEl = document.getElementById('frameStrip');
+      const btnPlay = document.getElementById('btnPlay');
+      const btnPrev = document.getElementById('btnPrev');
+      const btnNext = document.getElementById('btnNext');
+      const btnResetPos = document.getElementById('btnResetPos');
+      const fpsSlider = document.getElementById('fpsSlider');
+      const fpsVal = document.getElementById('fpsVal');
+      const zoomSlider = document.getElementById('zoomSlider');
+      const zoomVal = document.getElementById('zoomVal');
+      const btnPivot = document.getElementById('btnPivot');
+      const btnFlip = document.getElementById('btnFlip');
+      const btnBox = document.getElementById('btnBox');
+      const btnOverview = document.getElementById('btnOverview');
+      const overviewWrap = document.getElementById('overviewWrap');
+
+      let currentCharId = 'pepe';
+      let data = null;
+      let sheetImg = new Image();
+      let animButtons = {};
+      let loopStarted = false;
+
+      const state = {
+        anim: 'idle',
+        frame: 0,
+        playing: true,
+        elapsed: 0,
+        fpsOverride: null,
+        zoom: 1.3,
+        showPivot: true,
+        showBox: false,
+        facing: 1,
+        posX: 0,
+        posY: 0,
+        vy: 0,
+        actionLocked: false,
+        keys: new Set(),
+        lastTime: performance.now(),
+        ready: false
+      };
+
+      function loadCharacter(charId) {
+        const entry = CHARS[charId];
+        if (!entry || !entry.data) {
+          errorBanner.style.display = 'block';
+          errorBanner.textContent = 'Không tìm thấy spritesheet cho nhân vật: ' + charId;
+          return;
+        }
+        errorBanner.style.display = 'none';
+        currentCharId = charId;
+        data = entry.data;
+        state.ready = false;
+
+        document.querySelectorAll('.char-switcher button[data-char]').forEach(b => {
+          b.classList.toggle('active', b.dataset.char === charId);
+        });
+
+        charBadge.textContent = entry.icon;
+        pageTitle.textContent = 'Đại Chiến Meme — ' + data.displayName;
+        overviewTitle.textContent = 'Master Spritesheet (' + entry.folder + data.image + ')';
+
+        metaPills.innerHTML = '';
+        [
+          `${data.sheetWidth}×${data.sheetHeight}px`,
+          `Cell ${data.cellWidth}×${data.cellHeight}`,
+          `${data.totalFrames} frames`,
+          `Pivot (${data.pivot.x}, ${data.pivot.y})`
+        ].forEach(txt => {
+          const el = document.createElement('span');
+          el.className = 'pill';
+          el.textContent = txt;
+          metaPills.appendChild(el);
+        });
+
+        animListEl.innerHTML = '';
+        animButtons = {};
+        Object.keys(data.animations).forEach(name => {
+          const am = data.animations[name];
+          const btn = document.createElement('button');
+          btn.className = 'anim-btn';
+          btn.innerHTML = `<span>${am.label}</span><span class="sub">${am.frameCount}f${am.hotkey ? ' • ' + am.hotkey : ''}</span>`;
+          btn.addEventListener('click', () => {
+            state.actionLocked = false;
+            setAnim(name, true);
+            state.playing = true;
+            updatePlayButton();
+          });
+          animListEl.appendChild(btn);
+          animButtons[name] = btn;
+        });
+
+        const src = entry.folder + data.image;
+        overviewImg.src = src;
+
+        const img = new Image();
+        img.onload = () => {
+          sheetImg = img;
+          state.ready = true;
+          state.actionLocked = false;
+          setAnim(data.animations[state.anim] ? state.anim : 'idle', true, false);
+          rebuildThumbs();
+          if (!loopStarted) {
+            loopStarted = true;
+            requestAnimationFrame(tick);
+          }
+        };
+        img.onerror = () => {
+          errorBanner.style.display = 'block';
+          errorBanner.textContent = 'Không tải được ảnh spritesheet: ' + src;
+        };
+        img.src = src;
+      }
+
+      function updatePlayButton() {
+        btnPlay.textContent = state.playing ? '⏸ Tạm dừng' : '▶ Phát';
+      }
+
+      function rebuildThumbs() {
+        frameStripEl.innerHTML = '';
+        if (!state.ready || !data) return;
+        const am = data.animations[state.anim];
+        for (let i = 0; i < am.frameCount; i++) {
+          const fr = am.frames[i];
+          const div = document.createElement('div');
+          div.className = 'thumb' + (i === state.frame ? ' active' : '');
+          const c = document.createElement('canvas');
+          c.width = 272;
+          c.height = 170;
+          const tctx = c.getContext('2d');
+          tctx.clearRect(0, 0, c.width, c.height);
+          tctx.drawImage(sheetImg, fr.x, fr.y, fr.w, fr.h, 0, 0, c.width, c.height);
+          const idx = document.createElement('span');
+          idx.className = 'idx';
+          idx.textContent = `F${i}`;
+          div.appendChild(c);
+          div.appendChild(idx);
+          div.addEventListener('click', () => {
+            state.playing = false;
+            state.frame = i;
+            state.elapsed = 0;
+            updatePlayButton();
+            syncActiveThumb();
+          });
+          frameStripEl.appendChild(div);
+        }
+      }
+
+      function syncActiveThumb() {
+        frameStripEl.querySelectorAll('.thumb').forEach((t, i) => t.classList.toggle('active', i === state.frame));
+      }
+
+      function setAnim(name, resetFrame = true, lock = false) {
+        if (!data || !data.animations[name]) return;
+        const changed = state.anim !== name;
+        state.anim = name;
+        state.actionLocked = lock;
+        if (resetFrame || changed) {
+          state.frame = 0;
+          state.elapsed = 0;
+        }
+        const am = data.animations[name];
+        state.fpsOverride = null;
+        fpsSlider.value = am.fps;
+        fpsVal.textContent = am.fps;
+
+        Object.entries(animButtons).forEach(([k, b]) => b.classList.toggle('active', k === name));
+        if (changed || resetFrame) rebuildThumbs();
+      }
+
+      function findAnimByPrefix(prefix) {
+        if (!data) return null;
+        return Object.keys(data.animations).find(k => k === prefix || k.startsWith(prefix + '_')) || null;
+      }
+
+      document.querySelectorAll('.char-switcher button[data-char]').forEach(btn => {
+        btn.addEventListener('click', () => loadCharacter(btn.dataset.char));
+      });
+
+      btnPlay.addEventListener('click', () => {
+        state.playing = !state.playing;
+        updatePlayButton();
+      });
+
+      btnPrev.addEventListener('click', () => {
+        const am = data.animations[state.anim];
+        state.playing = false;
+        state.frame = (state.frame - 1 + am.frameCount) % am.frameCount;
+        state.elapsed = 0;
+        updatePlayButton();
+        syncActiveThumb();
+      });
+
+      btnNext.addEventListener('click', () => {
+        const am = data.animations[state.anim];
+        state.playing = false;
+        state.frame = (state.frame + 1) % am.frameCount;
+        state.elapsed = 0;
+        updatePlayButton();
+        syncActiveThumb();
+      });
+
+      btnResetPos.addEventListener('click', () => {
+        state.posX = 0;
+        state.posY = 0;
+        state.vy = 0;
+        state.facing = 1;
+      });
+
+      fpsSlider.addEventListener('input', () => {
+        state.fpsOverride = parseInt(fpsSlider.value, 10);
+        fpsVal.textContent = state.fpsOverride;
+      });
+
+      zoomSlider.addEventListener('input', () => {
+        state.zoom = parseFloat(zoomSlider.value);
+        zoomVal.textContent = state.zoom.toFixed(1) + 'x';
+      });
+
+      btnPivot.addEventListener('click', () => {
+        state.showPivot = !state.showPivot;
+        btnPivot.classList.toggle('active', state.showPivot);
+      });
+
+      btnFlip.addEventListener('click', () => {
+        state.facing *= -1;
+      });
+
+      btnBox.addEventListener('click', () => {
+        state.showBox = !state.showBox;
+        btnBox.classList.toggle('active', state.showBox);
+      });
+
+      btnOverview.addEventListener('click', () => {
+        overviewWrap.classList.toggle('open');
+      });
+
+      document.querySelectorAll('#bgSwitch button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cls = btn.dataset.bg;
+          stageWrap.classList.remove('bg-dark', 'bg-light', 'bg-checker');
+          stageWrap.classList.add(cls);
+          document.querySelectorAll('#bgSwitch button').forEach(b => b.classList.toggle('active', b === btn));
+        });
+      });
+
+      window.addEventListener('keydown', e => {
+        if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(e.key)) e.preventDefault();
+        const k = e.key.toLowerCase();
+        state.keys.add(k);
+
+        if (!e.repeat) {
+          let target = null;
+          if (k === 'j') target = findAnimByPrefix('punch');
+          else if (k === 'k' || k === '1') target = findAnimByPrefix('skill1');
+          else if (k === 'u' || k === '2') target = findAnimByPrefix('skill2');
+          else if (k === 'i' || k === '3') target = findAnimByPrefix('skill3');
+          else if (k === 'o' || k === '4') target = findAnimByPrefix('skill4');
+          else if (k === 'h') target = findAnimByPrefix('hurt');
+
+          if (target) {
+            state.playing = true;
+            updatePlayButton();
+            setAnim(target, true, true);
+          } else if ((k === 'l' || k === 'w' || k === ' ' || k === 'arrowup') && state.posY === 0) {
+            state.vy = 520;
+            state.playing = true;
+            updatePlayButton();
+            setAnim('jump', true, true);
+          }
+        }
+      });
+
+      window.addEventListener('keyup', e => {
+        state.keys.delete(e.key.toLowerCase());
+      });
+
+      function resizeCanvas() {
+        const rect = stageWrap.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        stage.width = Math.max(1, Math.round(rect.width * dpr));
+        stage.height = Math.max(1, Math.round(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      function tick(now) {
+        const dt = Math.min(0.05, (now - state.lastTime) / 1000);
+        state.lastTime = now;
+
+        const rect = stageWrap.getBoundingClientRect();
+        const cw = rect.width;
+        const ch = rect.height;
+        const groundY = Math.round(ch * 0.78);
+
+        const moveLeft = state.keys.has('a') || state.keys.has('arrowleft');
+        const moveRight = state.keys.has('d') || state.keys.has('arrowright');
+        const blocking = state.keys.has('s') || state.keys.has('arrowdown');
+        const isOneShot = state.actionLocked;
+
+        if (!isOneShot || state.anim === 'jump') {
+          const speed = 260;
+          if (moveLeft && !moveRight) { state.posX -= speed * dt; state.facing = -1; }
+          else if (moveRight && !moveLeft) { state.posX += speed * dt; state.facing = 1; }
+          const maxOffset = Math.max(120, cw * 0.42);
+          state.posX = Math.max(-maxOffset, Math.min(maxOffset, state.posX));
+        }
+
+        if (state.posY > 0 || state.vy !== 0) {
+          state.posY += state.vy * dt;
+          state.vy -= 1450 * dt;
+          if (state.posY <= 0) {
+            state.posY = 0;
+            state.vy = 0;
+            if (state.anim === 'jump') {
+              state.actionLocked = false;
+              setAnim((moveLeft || moveRight) ? 'walk' : 'idle', true, false);
+            }
+          }
+        }
+
+        if (!state.actionLocked && state.posY === 0) {
+          if (blocking) {
+            if (state.anim !== 'block') setAnim('block', true, false);
+          } else if (moveLeft !== moveRight) {
+            if (state.anim !== 'walk') setAnim('walk', true, false);
+          } else if (state.anim === 'walk' || state.anim === 'block') {
+            setAnim('idle', true, false);
+          }
+        }
+
+        const am = data.animations[state.anim];
+        const fps = state.fpsOverride || am.fps;
+        if (state.playing) {
+          state.elapsed += dt;
+          const frameDur = 1 / Math.max(1, fps);
+          while (state.elapsed >= frameDur) {
+            state.elapsed -= frameDur;
+            if (state.frame < am.frameCount - 1) state.frame++;
+            else if (am.loop) state.frame = 0;
+            else if (state.actionLocked && state.anim !== 'jump') {
+              state.actionLocked = false;
+              setAnim('idle', true, false);
+              break;
+            } else if (state.anim === 'block' && blocking) state.frame = am.frameCount - 1;
+            else if (state.anim === 'jump' && state.posY > 0) state.frame = am.frameCount - 1;
+            else state.frame = 0;
+            syncActiveThumb();
+          }
+        }
+
+        ctx.clearRect(0, 0, cw, ch);
+        const anchorScreenX = cw * 0.5 + state.posX;
+        const anchorScreenY = groundY - state.posY;
+
+        const shadowScale = Math.max(0.45, 1 - state.posY / 260);
+        ctx.save();
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.32)';
+        ctx.beginPath();
+        ctx.ellipse(anchorScreenX, groundY + 2, 54 * state.zoom * shadowScale, 10 * state.zoom * shadowScale, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        if (state.showPivot) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255, 91, 107, 0.55)';
+          ctx.lineWidth = 1;
+          ctx.setLineDash([6, 5]);
+          ctx.beginPath();
+          ctx.moveTo(0, groundY + 0.5);
+          ctx.lineTo(cw, groundY + 0.5);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        if (state.ready) {
+          const fr = am.frames[state.frame];
+          const dw = fr.w * state.zoom;
+          const dh = fr.h * state.zoom;
+          const ox = fr.pivotX * state.zoom;
+          const oy = fr.pivotY * state.zoom;
+
+          ctx.save();
+          ctx.translate(anchorScreenX, anchorScreenY);
+          ctx.scale(state.facing, 1);
+          ctx.drawImage(sheetImg, fr.x, fr.y, fr.w, fr.h, -ox, -oy, dw, dh);
+          if (state.showBox) {
+            ctx.strokeStyle = 'rgba(74, 163, 255, 0.8)';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(-ox, -oy, dw, dh);
+          }
+          ctx.restore();
+        }
+
+        if (state.showPivot) {
+          ctx.save();
+          ctx.strokeStyle = '#ff5b6b';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(anchorScreenX - 10, anchorScreenY);
+          ctx.lineTo(anchorScreenX + 10, anchorScreenY);
+          ctx.moveTo(anchorScreenX, anchorScreenY - 12);
+          ctx.lineTo(anchorScreenX, anchorScreenY + 12);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        hudAnim.textContent = `${data.displayName} • ${am.label} • ${fps} FPS`;
+        hudState.textContent = `Frame ${state.frame + 1}/${am.frameCount} • x=${Math.round(state.posX)} • Facing ${state.facing > 0 ? '→' : '←'}`;
+
+        requestAnimationFrame(tick);
+      }
+
+      loadCharacter('doge');
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đại Chiến Meme — PK Arena (Online &amp; AI)</title>
+  <link rel="stylesheet" href="css/game.css" />
+</head>
+<body>
+  <div class="page">
+    <div class="error-box" id="errorBox"></div>
+
+    <div class="arena-shell" id="arenaShell">
+      <canvas id="arenaCanvas" width="1280" height="720"></canvas>
+
+      <!-- Compact Floating Utility Controls (no Hitbox, no Sprite link) -->
+      <div class="floating-controls" id="floatingControls">
+        <span class="ping-badge" id="pingBadge" style="display:none;">📶 --ms</span>
+        <button class="fc-btn" id="btnTopSim" title="Mô phỏng chiêu trực tiếp">🎬</button>
+        <button class="fc-btn active" id="btnMute" title="Bật/tắt âm thanh">🔊</button>
+        <button class="fc-btn" id="btnPause" title="Tạm dừng (P)">⏸</button>
+        <button class="fc-btn" id="btnTopHelp" title="Hướng dẫn phím tắt">❓</button>
+        <button class="fc-btn" id="btnFullscreen" title="Toàn màn hình">⛶</button>
+        <button class="fc-btn" id="btnTopHome" title="Trang chủ">🏠</button>
+      </div>
+
+      <!-- Live Fighting HUD (shown during match) -->
+      <div class="hud" id="fightHud">
+        <!-- P1 HUD -->
+        <div class="fighter-hud left">
+          <div class="name-row">
+            <span class="fighter-name" id="p1NameText">💪 SWOLE DOGE (BẠN)</span>
+            <div class="dots" id="p1WinsDots">
+              <span class="dot"></span>
+              <span class="dot"></span>
+            </div>
+          </div>
+          <div class="hp-bar">
+            <div class="hp-trail" id="p1HpTrail" style="width:100%;"></div>
+            <div class="hp-fill" id="p1HpFill" style="width:100%;"></div>
+            <div class="hp-text" id="p1HpText">1160 / 1160</div>
+          </div>
+          <div class="energy-row">
+            <div class="energy-bar">
+              <div class="energy-fill" id="p1EnergyFill" style="width:30%;"></div>
+            </div>
+            <span class="energy-text" id="p1EnergyText">30%</span>
+          </div>
+          <div class="hud-bench left" id="p1Bench"></div>
+          <div class="combo-badge" id="p1Combo"></div>
+        </div>
+
+        <!-- Timer -->
+        <div class="timer-box">
+          <span class="round-label" id="roundLabel">HIỆP 1</span>
+          <span class="timer-num" id="timerNum">99</span>
+        </div>
+
+        <!-- P2 / AI HUD -->
+        <div class="fighter-hud right">
+          <div class="name-row">
+            <div class="dots" id="aiWinsDots">
+              <span class="dot"></span>
+              <span class="dot"></span>
+            </div>
+            <span class="fighter-name" id="aiNameText">🧦 FLORK OK (AI)</span>
+          </div>
+          <div class="hp-bar">
+            <div class="hp-trail" id="aiHpTrail" style="width:100%;"></div>
+            <div class="hp-fill" id="aiHpFill" style="width:100%;"></div>
+            <div class="hp-text" id="aiHpText">920 / 920</div>
+          </div>
+          <div class="energy-row">
+            <div class="energy-bar">
+              <div class="energy-fill" id="aiEnergyFill" style="width:30%;"></div>
+            </div>
+            <span class="energy-text" id="aiEnergyText">30%</span>
+          </div>
+          <div class="hud-bench right" id="aiBench"></div>
+          <div class="combo-badge" id="aiCombo"></div>
+        </div>
+      </div>
+
+      <!-- LoL-Style In-Arena Floating Skill Dock (bottom-center inside canvas shell) -->
+      <div class="lol-dock" id="skillBar">
+        <div class="lol-slots-row">
+          <button class="lol-slot" id="btn_punch" type="button">
+            <span class="lol-icon">👊</span>
+            <span class="lol-key">J</span>
+            <span class="lol-cd-sweep"></span>
+            <span class="lol-cd-text"></span>
+            <span class="lol-tip">Đấm Thường</span>
+          </button>
+
+          <button class="lol-slot" id="btn_skill1" type="button">
+            <span class="lol-icon">🏏</span>
+            <span class="lol-key">K</span>
+            <span class="lol-cd-sweep"></span>
+            <span class="lol-cd-text"></span>
+            <span class="lol-tip">Chiêu 1</span>
+          </button>
+
+          <button class="lol-slot" id="btn_skill2" type="button">
+            <span class="lol-icon">🏋️</span>
+            <span class="lol-cost">20</span>
+            <span class="lol-key">U</span>
+            <span class="lol-cd-sweep"></span>
+            <span class="lol-cd-text"></span>
+            <span class="lol-tip">Chiêu 2</span>
+          </button>
+
+          <button class="lol-slot" id="btn_skill3" type="button">
+            <span class="lol-icon">🔥</span>
+            <span class="lol-cost">35</span>
+            <span class="lol-key">I</span>
+            <span class="lol-cd-sweep"></span>
+            <span class="lol-cd-text"></span>
+            <span class="lol-tip">Chiêu 3</span>
+          </button>
+
+          <button class="lol-slot ult-slot" id="btn_skill4" type="button">
+            <span class="lol-icon">💥</span>
+            <span class="lol-cost">75</span>
+            <span class="lol-key">O</span>
+            <span class="lol-cd-sweep"></span>
+            <span class="lol-cd-text"></span>
+            <span class="lol-tip">Chiêu Cuối</span>
+          </button>
+
+          <div class="lol-divider"></div>
+
+          <button class="lol-slot dash-slot" id="btn_dash" type="button">
+            <span class="lol-icon">💨</span>
+            <span class="lol-key">SH</span>
+            <span class="lol-cd-sweep"></span>
+            <span class="lol-cd-text"></span>
+            <span class="lol-tip">Lướt Nhanh (Shift/E) • 2.0s</span>
+          </button>
+
+          <button class="lol-slot dodge-slot" id="btn_dodge" type="button">
+            <span class="lol-icon">🌀</span>
+            <span class="lol-key">Q</span>
+            <span class="lol-cd-sweep"></span>
+            <span class="lol-cd-text"></span>
+            <span class="lol-tip">Né Đòn Biến Sau Lưng (Q) • 3.0s</span>
+          </button>
+
+          <button class="lol-slot tag-slot" id="btn_tag" type="button">
+            <span class="lol-icon">🔄</span>
+            <span class="lol-key">C</span>
+            <span class="lol-cd-sweep"></span>
+            <span class="lol-cd-text"></span>
+            <span class="lol-tip">Đổi Tướng (C / 1-2-3) • 3.0s</span>
+          </button>
+        </div>
+
+        <div class="lol-footer-strip">
+          <div class="lol-energy-bar">
+            <div class="lol-energy-fill" id="dockEnergyFill" style="width:30%;"></div>
+            <span class="lol-energy-text" id="dockEnergyText">30 / 100 NỘ</span>
+          </div>
+          <span class="lol-move-hint">A/D • S Đỡ • L Nhảy • Q Né (3s) • C/1-2-3 Đổi (3s)</span>
+        </div>
+      </div>
+
+      <!-- Center Announcement -->
+      <div class="center-banner" id="centerBanner">HIỆP 1</div>
+
+      <!-- SCREEN A: TITLE / START SCREEN -->
+      <div class="overlay screen-overlay title-screen show" id="titleScreen">
+        <div class="title-content">
+          <div class="title-badge" id="titleNetBadge">🔴 Offline / AI Ready</div>
+          <h1 class="game-logo">ĐẠI CHIẾN MEME</h1>
+          <p class="game-tagline">Đấu Trường 3v3 • 13 Tướng Khác Biệt • Né Đòn Q • Online &amp; AI</p>
+
+          <button class="img-btn hero-start-btn" id="btnTitleStart" aria-label="Bắt đầu">
+            <img src="assets/ui/btn_start.webp" alt="Bắt đầu" />
+          </button>
+
+          <div class="title-icon-strip">
+            <button class="img-btn icon-img-btn" id="btnTitleSound" title="Bật/tắt âm thanh">
+              <img src="assets/ui/icon_sound.webp" alt="Âm thanh" />
+            </button>
+            <button class="img-btn icon-img-btn" id="btnTitleHelp" title="Hướng dẫn điều khiển">
+              <img src="assets/ui/icon_help.webp" alt="Hướng dẫn" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCREEN B: MODE SELECT SCREEN -->
+      <div class="overlay screen-overlay mode-screen" id="modeScreen">
+        <div class="mode-content">
+          <h2 class="screen-heading">CHỌN CHẾ ĐỘ CHIẾN ĐẤU</h2>
+          <p class="screen-sub">Đấu trực tuyến thời gian thực cùng bạn bè hoặc luyện combo với máy</p>
+
+          <div class="mode-btn-pair">
+            <button class="img-btn mode-hero-btn" id="btnModeOnline" aria-label="PK Online">
+              <img src="assets/ui/btn_online.webp" alt="Online" />
+              <span class="mode-caption">Tạo phòng • Vào mã • Tìm trận nhanh</span>
+            </button>
+            <button class="img-btn mode-hero-btn" id="btnModeAI" aria-label="Đánh với máy">
+              <img src="assets/ui/btn_ai.webp" alt="Đánh với máy" />
+              <span class="mode-caption">Chọn 2 tướng • 3 mức độ Dễ / Vừa / Gắt</span>
+            </button>
+          </div>
+
+          <div class="mode-footer">
+            <button class="img-btn nav-img-btn" id="btnModeBack">
+              <img src="assets/ui/btn_back.webp" alt="Quay lại" />
+            </button>
+            <button class="img-btn icon-img-btn sm" id="btnModeHelp" title="Hướng dẫn">
+              <img src="assets/ui/icon_help.webp" alt="Hướng dẫn" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCREEN C: ONLINE HUB SCREEN -->
+      <div class="overlay screen-overlay online-screen" id="onlineScreen">
+        <div class="modal online-hub-modal">
+          <h2 class="screen-heading sm">🌐 PHÒNG ĐẤU ONLINE</h2>
+          <div class="net-status offline" id="netStatus">🔴 Đang kết nối máy chủ...</div>
+
+          <div class="name-row-input">
+            <label for="playerNameInput">Tên của bạn</label>
+            <input id="playerNameInput" type="text" maxlength="18" placeholder="Nhập tên chiến binh..." autocomplete="off" />
+          </div>
+
+          <button class="btn primary full-btn quick-big-btn" id="btnQuickMatch">⚡ TÌM TRẬN NHANH</button>
+
+          <div class="searching-box" id="searchingBox" style="display:none;">
+            <span class="pulse-dot"></span>
+            <span id="searchingText">Đang tìm đối thủ...</span>
+            <button class="btn danger-btn" id="btnCancelMatch">Hủy</button>
+          </div>
+
+          <div class="room-divider"><span>HOẶC CHƠI CÙNG BẠN BÈ</span></div>
+
+          <div class="room-join-row">
+            <button class="btn room-create-btn" id="btnCreateRoom">🏠 Tạo phòng</button>
+            <input id="roomCodeInput" class="room-code-input" type="text" maxlength="6" placeholder="MÃ PHÒNG" autocomplete="off" />
+            <button class="btn" id="btnJoinRoom">🚪 Vào phòng</button>
+          </div>
+
+          <div class="online-error" id="onlineError"></div>
+
+          <div class="hub-footer">
+            <button class="img-btn nav-img-btn" id="btnOnlineBack">
+              <img src="assets/ui/btn_back.webp" alt="Quay lại" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCREEN D: 2-COLUMN CHARACTER SELECT (LEFT: PORTRAIT, RIGHT: ROSTER + STATS) -->
+      <div class="overlay screen-overlay cs-screen" id="charSelectScreen">
+        <div class="cs-panel">
+          <!-- Context Top Bar: Online Room OR AI Controls -->
+          <div class="cs-topbar">
+            <div class="cs-ai-bar" id="csAIBar">
+              <div class="cs-side-toggle">
+                <button class="btn cs-side-btn active" id="btnPickSideP1">Bạn (P1)</button>
+                <button class="btn cs-side-btn" id="btnPickSideAI">Đối thủ (AI)</button>
+              </div>
+              <div class="cs-diff-group">
+                <span class="cs-mini-label">Độ khó:</span>
+                <button class="btn diff-btn" data-diff="easy">Dễ</button>
+                <button class="btn diff-btn active" data-diff="normal">Vừa</button>
+                <button class="btn diff-btn" data-diff="hard">Gắt</button>
+              </div>
+            </div>
+
+            <div class="cs-online-bar" id="csOnlineBar" style="display:none;">
+              <div class="room-code-pill">
+                <span>MÃ PHÒNG:</span>
+                <strong id="lobbyRoomCode">-----</strong>
+                <button class="btn copy-mini-btn" id="btnCopyCode">📋 Copy</button>
+              </div>
+              <div class="cs-matchup-mini">
+                <span class="cs-slot-chip p1">
+                  <strong id="lobbyP1Name">P1</strong>
+                  <em id="lobbyP1Char">?</em>
+                  <span class="lobby-ready-badge" id="lobbyP1Ready">CHỜ</span>
+                </span>
+                <span class="cs-vs-mini">VS</span>
+                <span class="cs-slot-chip p2">
+                  <strong id="lobbyP2Name">Chờ...</strong>
+                  <em id="lobbyP2Char">?</em>
+                  <span class="lobby-ready-badge" id="lobbyP2Ready">CHỜ</span>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- MAIN 2-COLUMN BODY -->
+          <div class="cs-body">
+            <!-- LEFT: Live Animated Fighter Showcase -->
+            <div class="cs-left" id="csLeftCard">
+              <div class="cs-pedestal-wrap">
+                <canvas id="charPreviewCanvas" width="380" height="310"></canvas>
+                <div class="cs-preview-hint">Rê chuột vào icon chiêu để xem hiệu ứng • Bấm để mô phỏng!</div>
+              </div>
+              <div class="cs-identity">
+                <div class="cs-char-name" id="csCharName">💪 Swole Doge</div>
+                <div class="cs-char-role" id="csCharRole">🛡️ Tanker Cơ Bắp • Anime</div>
+                <p class="cs-char-bio" id="csCharBio"></p>
+              </div>
+            </div>
+
+            <!-- RIGHT: Roster Grid + Stat Bars + Skill Chips -->
+            <div class="cs-right">
+              <div class="cs-section">
+                <div class="cs-section-title">ĐỘI HÌNH 3 TƯỚNG (Chọn ô 1 → 2 → 3)</div>
+                <div class="cs-team-bar" id="csTeamBar"></div>
+                <div class="cs-section-title" style="margin-top:6px;">DANH SÁCH TƯỚNG (13)</div>
+                <div class="cs-roster-grid" id="csRosterGrid"></div>
+              </div>
+
+              <div class="cs-section cs-stats-box">
+                <div class="cs-section-title">CHỈ SỐ TƯỚNG</div>
+                <div class="stat-row">
+                  <span class="stat-lbl">❤️ Máu (HP)</span>
+                  <div class="stat-track"><div class="stat-fill hp" id="csStatHpBar"></div></div>
+                  <span class="stat-val" id="csStatHpVal">1160</span>
+                </div>
+                <div class="stat-row">
+                  <span class="stat-lbl">👟 Tốc Độ</span>
+                  <div class="stat-track"><div class="stat-fill spd" id="csStatSpdBar"></div></div>
+                  <span class="stat-val" id="csStatSpdVal">355</span>
+                </div>
+                <div class="stat-row">
+                  <span class="stat-lbl">💨 Tầm Lướt</span>
+                  <div class="stat-track"><div class="stat-fill dash" id="csStatDashBar"></div></div>
+                  <span class="stat-val" id="csStatDashVal">205px</span>
+                </div>
+                <div class="stat-row">
+                  <span class="stat-lbl">💥 Sức Mạnh</span>
+                  <div class="stat-track"><div class="stat-fill pwr" id="csStatPwrBar"></div></div>
+                  <span class="stat-val" id="csStatRangeVal">920px</span>
+                </div>
+              </div>
+
+              <div class="cs-section">
+                <div class="cs-section-title">CHỌN BẢN ĐỒ ĐẤU (4)</div>
+                <div class="cs-map-grid" id="csMapGrid"></div>
+              </div>
+
+              <div class="cs-section">
+                <div class="cs-section-head">
+                  <div class="cs-section-title" style="margin-bottom:0;">BỘ CHIÊU THỨC (Rê chuột xem hiệu ứng)</div>
+                  <button class="btn sim-open-btn" id="btnOpenSkillSim">🎬 Mô phỏng chiêu</button>
+                </div>
+                <div class="cs-skills-list" id="csSkillsList"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer Action Bar -->
+          <div class="cs-footer">
+            <button class="img-btn nav-img-btn" id="btnCharBack">
+              <img src="assets/ui/btn_back.webp" alt="Quay lại" />
+            </button>
+            <div class="cs-status-wrap">
+              <div class="cs-status-text" id="csStatusText"></div>
+              <div class="cs-ready-state" id="csReadyLabel" style="display:none;"></div>
+            </div>
+            <button class="img-btn start-action-btn" id="btnCharStart">
+              <img src="assets/ui/btn_start.webp" alt="Bắt đầu" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Interactive Skill Simulator Overlay -->
+      <div class="overlay screen-overlay sim-overlay" id="skillSimOverlay">
+        <div class="sim-panel">
+          <div class="sim-header">
+            <div class="sim-title-group">
+              <span class="sim-badge">🎬 MÔ PHỎNG CHIÊU</span>
+              <div class="sim-char-tabs" id="simCharTabs"></div>
+            </div>
+            <button class="img-btn nav-img-btn sim-close-btn" id="btnCloseSim" title="Đóng (ESC)">
+              <img src="assets/ui/btn_back.webp" alt="Đóng" />
+            </button>
+          </div>
+          <div class="sim-map-tabs" id="simMapTabs"></div>
+
+          <div class="sim-stage-wrap">
+            <canvas id="skillSimCanvas" width="1280" height="720"></canvas>
+          </div>
+
+          <div class="sim-info-bar">
+            <div class="sim-info-main">
+              <strong id="simSkillTitle">[J] Đấm Thường</strong>
+              <span id="simSkillMeta">Tầm: 160px • Sát thương: 28 • Nộ: 0 • Hồi: 0.3s</span>
+            </div>
+            <div class="sim-info-desc" id="simSkillDesc">Bấm nút bên dưới hoặc nhấn phím J / K / U / I / O / L / Shift để xem chiêu trực tiếp trên sân.</div>
+          </div>
+
+          <div class="sim-controls-row">
+            <button class="btn sim-action-btn" id="simBtnJ"><kbd>J</kbd> Đấm Thường</button>
+            <button class="btn sim-action-btn" id="simBtnK"><kbd>K</kbd> Chiêu 1</button>
+            <button class="btn sim-action-btn" id="simBtnU"><kbd>U</kbd> Chiêu 2</button>
+            <button class="btn sim-action-btn" id="simBtnI"><kbd>I</kbd> Chiêu 3</button>
+            <button class="btn sim-action-btn ult" id="simBtnO"><kbd>O</kbd> Chiêu Cuối</button>
+            <button class="btn sim-action-btn util" id="simBtnL"><kbd>L</kbd> Nhảy</button>
+            <button class="btn sim-action-btn util" id="simBtnQ"><kbd>Q</kbd> Né Đòn</button>
+            <button class="btn sim-action-btn util" id="simBtnDash"><kbd>Shift</kbd> Lướt</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Help Overlay -->
+      <div class="overlay" id="helpOverlay">
+        <div class="modal help-modal">
+          <h2>🎮 HƯỚNG DẪN ĐIỀU KHIỂN</h2>
+          <div class="controls-grid">
+            <div><kbd>A</kbd> / <kbd>D</kbd> Di chuyển &amp; lật</div>
+            <div><kbd>J</kbd> Đấm thường</div>
+            <div><kbd>S</kbd> Đỡ đòn</div>
+            <div><kbd>K</kbd> Chiêu 1 (nối sau J)</div>
+            <div><kbd>L</kbd> / <kbd>L+L</kbd> Nhảy / Nhảy kép</div>
+            <div><kbd>U</kbd> Chiêu 2 (20 Nộ)</div>
+            <div><kbd>Shift</kbd> / <kbd>E</kbd> Lướt nhanh</div>
+            <div><kbd>I</kbd> Chiêu 3 (35 Nộ)</div>
+            <div><kbd>Q</kbd> Né đòn sau lưng (3s)</div>
+            <div><kbd>C</kbd> / <kbd>1-2-3</kbd> Đổi tướng (3s)</div>
+            <div style="grid-column: span 2; text-align:center;"><kbd>O</kbd> Chiêu Cuối / Ultimate (75 Nộ)</div>
+          </div>
+          <button class="img-btn nav-img-btn" id="btnCloseHelp">
+            <img src="assets/ui/btn_back.webp" alt="Đóng" />
+          </button>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div class="overlay" id="pauseOverlay">
+        <div class="modal pause-modal">
+          <h2>⏸ TẠM DỪNG</h2>
+          <div class="img-btn-stack">
+            <button class="img-btn wide-img-btn" id="btnResume">
+              <img src="assets/ui/btn_resume.webp" alt="Chơi tiếp" />
+            </button>
+            <button class="btn primary full-btn" id="btnPauseRestart">↺ Đánh lại hiệp này</button>
+            <button class="img-btn nav-img-btn" id="btnPauseExit">
+              <img src="assets/ui/btn_exit.webp" alt="Thoát" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Match Result Overlay -->
+      <div class="overlay" id="resultOverlay">
+        <div class="modal result-modal">
+          <h2 id="resultTitle">CHIẾN THẮNG!</h2>
+          <p id="resultSub">Tỉ số: 2 - 0</p>
+
+          <div class="ai-result-controls" id="aiResultControls">
+            <div class="diff-row">
+              <button class="img-btn wide-img-btn" id="btnRematch">
+                <img src="assets/ui/btn_resume.webp" alt="Tái đấu" />
+              </button>
+              <button class="img-btn nav-img-btn" id="btnBackMenu">
+                <img src="assets/ui/btn_back.webp" alt="Chọn tướng" />
+              </button>
+            </div>
+          </div>
+
+          <div class="online-result-controls" id="onlineResultControls" style="display:none;">
+            <p class="rematch-status" id="onlineRematchStatus">Cả 2 cùng bấm Tái đấu để đánh tiếp!</p>
+            <div class="diff-row">
+              <button class="btn primary" id="btnOnlineRematch">🔥 Tái đấu</button>
+              <button class="btn" id="btnOnlineLobby">🔁 Về phòng</button>
+              <button class="img-btn nav-img-btn sm-nav" id="btnOnlineLeave">
+                <img src="assets/ui/btn_exit.webp" alt="Thoát" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Classic scripts for full file:// compatibility -->
+  <script src="assets/characters/pepe/pepe_spritesheet.js"></script>
+  <script src="assets/characters/bean/bean_spritesheet.js"></script>
+  <script src="assets/characters/panda/panda_spritesheet.js"></script>
+  <script src="assets/characters/flork/flork_spritesheet.js"></script>
+  <script src="assets/characters/doge/doge_spritesheet.js"></script>
+  <script src="assets/characters/duck/duck_spritesheet.js"></script>
+  <script src="assets/characters/stork/stork_spritesheet.js"></script>
+  <script src="assets/characters/carrot/carrot_spritesheet.js"></script>
+  <script src="assets/characters/lizard/lizard_spritesheet.js"></script>
+  <script src="assets/characters/beluga/beluga_spritesheet.js"></script>
+  <script src="assets/characters/yasuo/yasuo_spritesheet.js"></script>
+  <script src="assets/characters/redfan/redfan_spritesheet.js"></script>
+  <script src="assets/characters/bluebird/bluebird_spritesheet.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/skill_icons.js"></script>
+  <script src="js/characters.js"></script>
+  <script src="js/maps.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/vfx.js"></script>
+  <script src="js/fighter.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/server_url.js"></script>
+  <script src="js/net.js"></script>
+  <script src="js/simulator.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
