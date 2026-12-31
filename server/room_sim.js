@@ -282,6 +282,7 @@ class EventRecorderAudio {
   playReflect() { this._push('playReflect'); }
   playKatanaSlash() { this._push('playKatanaSlash'); }
   playTornado() { this._push('playTornado'); }
+  playHasagi() { this._push('playHasagi'); }
   playWheelchairRam() { this._push('playWheelchairRam'); }
   playSpiritSlash() { this._push('playSpiritSlash'); }
   playDeathMarkPop() { this._push('playDeathMarkPop'); }

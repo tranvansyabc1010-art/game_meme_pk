@@ -1165,7 +1165,7 @@
           hitstop: 0.055,
           shake: 11,
           energyGain: 8,
-          floatingWord: 'LỐC 0/10! 🌪️',
+          floatingWord: 'HASAGI!',
           color: '#38bdf8'
         },
         skill2: {
@@ -1187,7 +1187,7 @@
           shake: 14,
           energyGain: 9,
           hitbox: { xMin: -20, xMax: 195, yTop: 165, yBottom: 15 },
-          floatingWord: 'ĐẨY LÊN FEED! ♿',
+          floatingWord: 'HASAGI!',
           color: '#f97316'
         },
         skill3: {
@@ -1210,11 +1210,12 @@
           shake: 12,
           energyGain: 10,
           hitbox: { xMin: 20, xMax: 340, yTop: 210, yBottom: 15 },
-          floatingWord: 'KHẮC ẤN! 👻',
+          floatingWord: 'HASAGI!',
           color: '#ec4899'
         },
         skill4: {
           ultimateType: 'soryegeton',
+          floatingWord: 'HASAGI!',
           fps: 7.0,
           activeFrames: [2, 3, 4],
           multiHit: true,

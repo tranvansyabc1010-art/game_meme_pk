@@ -331,6 +331,12 @@
         vfx.spawnAuraBurst(this.x, this.y, this.accentColor);
         vfx.triggerUltFlash(this.accentColor, 0.38);
       }
+      if (this.charDef && this.charDef.id === 'yasuo') {
+        if (vfx && vfx.spawnFloatingText) {
+          vfx.spawnFloatingText(this.x, this.y - 188, 'HASAGI!', this.accentColor || '#7dd3fc', 1.25);
+        }
+        if (skillKey === 'skill1' && audio && audio.playHasagi) audio.playHasagi();
+      }
       return true;
     }
 
@@ -734,7 +740,7 @@
       const groundY = root.MemePK.Config.ARENA.GROUND_Y;
       const def = this.getSkillDef(skillKey);
 
-      if (skillKey === 'punch' && frameIdx === 2 && def.floatingWord) {
+      if (skillKey === 'punch' && frameIdx === 2 && def.floatingWord && !(this.charDef && this.charDef.id === 'yasuo')) {
         vfx.spawnFloatingText(this.x + this.facing * 60, this.y - 180, def.floatingWord, '#ffd166', 0.95);
       } else if (skillKey === 'punch' && frameIdx === 3) {
         if (def.sfx === 'ora') audio.playOraBarrage();
@@ -1377,7 +1383,7 @@
       const label = skillDef.isUltimate ? ('-' + dmg + '!') : ('-' + dmg);
       const textCol = skillDef.isUltimate ? '#ffe85c' : (isHeavy ? '#ff9d47' : '#ffffff');
       vfx.spawnFloatingText(this.x, this.y - 175, label, textCol, isHeavy ? 1.25 : 1.0);
-      if (skillDef.floatingWord === 'BONK!' || skillDef.floatingWord === 'BỐP!' || skillDef.floatingWord === 'VỠ MÀN!' || skillDef.floatingWord === 'XOÁY!' || skillDef.floatingWord === 'RỤNG ĐUÔI!' || skillDef.floatingWord === 'BẪY ĐUÔI!' || skillDef.floatingWord === 'KÉO LẠI!!' || skillDef.floatingWord === 'XIN LỖI Ạ!' || skillDef.floatingWord === 'À HÚ! 🙂' || skillDef.floatingWord === 'MỜI TRÀ ☕') {
+      if (skillDef.floatingWord === 'HASAGI!' || skillDef.floatingWord === 'BONK!' || skillDef.floatingWord === 'BỐP!' || skillDef.floatingWord === 'VỠ MÀN!' || skillDef.floatingWord === 'XOÁY!' || skillDef.floatingWord === 'RỤNG ĐUÔI!' || skillDef.floatingWord === 'BẪY ĐUÔI!' || skillDef.floatingWord === 'KÉO LẠI!!' || skillDef.floatingWord === 'XIN LỖI Ạ!' || skillDef.floatingWord === 'À HÚ! 🙂' || skillDef.floatingWord === 'MỜI TRÀ ☕') {
         vfx.spawnFloatingText(this.x, this.y - 200, skillDef.floatingWord, skillDef.color || '#fde047', 1.3);
       }
       audio.playHit(isHeavy);
