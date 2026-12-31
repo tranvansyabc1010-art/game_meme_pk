@@ -44,7 +44,6 @@
 
     toggleMute() {
       this.muted = !this.muted;
-      if (this.muted && window.speechSynthesis) window.speechSynthesis.cancel();
       return this.muted;
     }
 
@@ -614,26 +613,6 @@
       // Swirling wind wall tornado whoosh
       this._noise('bandpass', 620, 2200, 1.5, 0.34, 0.20, 0);
       this._tone('sine', 340, 720, 0.26, 0.10, 0);
-    }
-
-    playHasagi() {
-      // Tieng ho "Hasagi" khi Yasuo tung loc K. Khong dung ban thu am cua Riot.
-      if (this.muted) return;
-      const synth = window.speechSynthesis;
-      if (!synth) return;
-      try {
-        synth.cancel();
-        const line = new SpeechSynthesisUtterance('Hasagi!');
-        line.lang = 'en-US';
-        line.rate = 1.05;
-        line.pitch = 0.72;
-        line.volume = 1;
-        const voices = synth.getVoices();
-        const pick = voices.find((v) => /^en/i.test(v.lang) && /male|david|mark|guy|ryan/i.test(v.name))
-          || voices.find((v) => /^en/i.test(v.lang));
-        if (pick) line.voice = pick;
-        synth.speak(line);
-      } catch (_) {}
     }
 
     playWheelchairRam() {
